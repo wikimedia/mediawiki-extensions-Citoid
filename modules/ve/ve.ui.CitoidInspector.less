@@ -65,6 +65,16 @@
 		margin: 0.5em -0.75em -0.75em -0.75em;
 		/* stylelint-disable-next-line declaration-no-important */
 		border: 0 !important;
+
+		// As OOUI does for the label, so that the first line is level with the icon
+		.oo-ui-labelElement-label > div > :first-child {
+			margin-top: 0;
+		}
+	}
+
+	// The link after a reason stays on one line, so that a popup can point to it
+	&-reasonLink {
+		white-space: nowrap;
 	}
 
 	&-credit {

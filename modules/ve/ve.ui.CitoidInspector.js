@@ -255,8 +255,18 @@ ve.ui.CitoidInspector.prototype.initialize = function () {
 	$manualPrompt.append( $( '<p>' ).append( manualButton.$element ) );
 	this.errorMessage.setLabel( $manualPrompt );
 
+	// Extensions can show guidance under the lookup field, see #setUpLookupField. The
+	// inspector is clipped by the context it sits in, so popups go in the surface's global
+	// overlay, inside a container this inspector owns.
+	this.$citationUrlField = $( '<div>' ).addClass( 've-ui-citoidInspector-citationUrlField' );
+	this.$popupOverlay = $( '<div>' ).addClass( 've-ui-citoidInspector-popupOverlay' );
+	// Functions that extensions register to handle a click on the link of their reasons,
+	// by the name of the handler that gives the verdict
+	this.reasonLinkHandlers = new Map();
+
 	this.autoProcessPanels.lookup.$element.append(
 		lookupActionFieldLayout.$element,
+		this.$citationUrlField,
 		isbnEnabled ? isbnButtonFieldLayout.$element : undefined,
 		this.errorMessage.$element
 	);
@@ -591,6 +601,8 @@ ve.ui.CitoidInspector.prototype.getSetupProcess = function ( data ) {
 			this.stagedReference = false;
 			this.results = [];
 			this.lookupButton.setDisabled( true );
+			this.getManager().getSurface().getGlobalOverlay().$element.append( this.$popupOverlay );
+			this.setUpLookupField();
 			this.inDialog = data.inDialog || '';
 			this.replaceRefNode = data.replace && this.getSelectedNode();
 			this.fromScan = false;
@@ -659,11 +671,87 @@ ve.ui.CitoidInspector.prototype.getReadyProcess = function ( data ) {
 };
 
 /**
+ * Let extensions add guidance to the lookup field
+ *
+ * Emits a citoidLookupFieldSetup event on the target each time the inspector opens. The
+ * lookup checks the URL with editcheckreferenceurl, so the event gives no way to add a
+ * check. An extension can show content under the field. It can also handle a click on
+ * the link of its own reasons from editcheckreferenceurl: the API gives the name of the
+ * handler of each verdict. The link shows only when that handler is registered here.
+ *
+ *     mw.hook( 've.newTarget' ).add( ( target ) => {
+ *         target.on( 'citoidLookupFieldSetup', ( field ) => {
+ *             field.$container.append( $( '<p>' ).text( 'Use a reliable source' ) );
+ *             field.updateSize();
+ *             field.onReasonLinkClick( 'myextension', ( $link ) => openHelp( $link ) );
+ *         } );
+ *     } );
+ *
+ * @private
+ */
+ve.ui.CitoidInspector.prototype.setUpLookupField = function () {
+	this.$citationUrlField.empty();
+	this.reasonLinkHandlers.clear();
+	ve.init.target.emit( 'citoidLookupFieldSetup', {
+		$container: this.$citationUrlField,
+		$overlay: this.$popupOverlay,
+		// The guidance can change the height of the inspector
+		updateSize: () => this.updateSize(),
+		// The handler is called with the focusable element of the link when the editor
+		// clicks it, in a reason from the verdict handler with this name
+		onReasonLinkClick: ( name, handler ) => {
+			this.reasonLinkHandlers.set( name, handler );
+		}
+	} );
+};
+
+/**
+ * Show why editcheckreferenceurl refuses or discourages a URL
+ *
+ * @private
+ * @param {Object} reason From editcheckreferenceurl
+ * @param {string} reason.message Message HTML, parsed and sanitised
+ * @param {string} reason.handler Name of the handler that gives the verdict
+ * @param {Object} [reason.link] Link after the message
+ * @param {string} reason.link.label Label of the link, plain text
+ * @return {jQuery}
+ */
+ve.ui.CitoidInspector.prototype.makeReason = function ( reason ) {
+	const $message = $( '<p>' ).html( reason.message );
+	// Links in the message open in a new tab, so that the editor stays open
+	ve.targetLinksToNewWindow( $message[ 0 ] );
+	const handler = reason.link && this.reasonLinkHandlers.get( reason.handler );
+	// Without a handler, the link opens nothing, so it does not show
+	if ( handler ) {
+		const $link = $( '<a>' )
+			.addClass( 've-ui-citoidInspector-reasonLink' )
+			.attr( { href: '#', role: 'button' } )
+			.text( reason.link.label )
+			.on( 'click', ( e ) => {
+				e.preventDefault();
+				handler( $link );
+			} )
+			// A button opens with the Space key too. Enter is a click on a link.
+			.on( 'keydown', ( e ) => {
+				if ( e.which === OO.ui.Keys.SPACE ) {
+					e.preventDefault();
+					handler( $link );
+				}
+			} );
+		$message.append( ' ', $link );
+	}
+	return $message;
+};
+
+/**
  * @inheritdoc
  */
 ve.ui.CitoidInspector.prototype.getTeardownProcess = function ( data ) {
 	return ve.ui.CitoidInspector.super.prototype.getTeardownProcess.call( this, data )
 		.first( () => {
+			this.$citationUrlField.empty();
+			this.$popupOverlay.empty().detach();
+			this.reasonLinkHandlers.clear();
 			// Always pop the first piece of staging (creating a dummy reference)
 			if ( this.staging ) {
 				this.fragment.getSurface().popStaging();
@@ -800,6 +888,7 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 						action: 'editcheckreferenceurl',
 						url: url,
 						page: mw.config.get( 'wgRelevantPageName' ),
+						source: 'citation',
 						formatversion: 2
 					} );
 				} else {
@@ -808,25 +897,43 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 				return reliabilityXhr.then( ( reliabilityResults ) => {
 					let hasError = false;
 
-					if ( reliabilityResults && reliabilityResults.editcheckreferenceurl[ url ] === 'blocked' ) {
+					const verdict = reliabilityResults && reliabilityResults.editcheckreferenceurl[ url ];
+					// A reason from the API replaces the generic title and description
+					const reason = OO.getProp( reliabilityResults, 'editcheckreferenceurl-reasons', url );
+					// A discouraged source can be inserted, with a warning. There is no
+					// generic warning, so it needs a reason.
+					if ( verdict === 'blocked' || ( verdict === 'discouraged' && reason ) ) {
+						const isBlocked = verdict === 'blocked';
 						const backButton = new OO.ui.ButtonWidget( {
-							flags: [ 'primary', 'progressive' ],
+							// With a warning, Insert stays the main action
+							flags: isBlocked ? [ 'primary', 'progressive' ] : [],
 							label: ve.msg( 'citoid-citoiddialog-reliability-back' )
 						} ).on( 'click', () => {
 							this.executeAction( 'back' );
-							ve.track( 'activity.editCheckReliability', { action: 'edit-check-confirm' } );
+							if ( isBlocked ) {
+								ve.track( 'activity.editCheckReliability', { action: 'edit-check-confirm' } );
+							}
 						} );
 
-						this.resultError.setLabel( $( '<div>' ).append(
-							$( '<strong>' ).text( ve.msg( 'citoid-citoiddialog-reliability-unreliable-title' ) ),
-							$( '<p>' )
-								.text( ve.msg( 'citoid-citoiddialog-reliability-unreliable-description' ) ),
-							backButton.$element
-						) );
+						let description;
+						if ( reason ) {
+							description = [ this.makeReason( reason ) ];
+						} else {
+							description = [
+								$( '<strong>' ).text( ve.msg( 'citoid-citoiddialog-reliability-unreliable-title' ) ),
+								$( '<p>' )
+									.text( ve.msg( 'citoid-citoiddialog-reliability-unreliable-description' ) )
+							];
+						}
+						this.resultError.setLabel( $( '<div>' ).append( ...description, backButton.$element ) );
+						this.resultError.setType( isBlocked ? 'error' : 'warning' );
 						this.resultError.toggle( true );
-						hasError = true;
+						// Only a blocked source hides Insert
+						hasError = isBlocked;
 
-						ve.track( 'activity.editCheckReliability', { action: 'citation-blocked' } );
+						ve.track( 'activity.editCheckReliability', {
+							action: isBlocked ? 'citation-blocked' : 'citation-discouraged'
+						} );
 					} else {
 						this.resultError.toggle( false );
 					}

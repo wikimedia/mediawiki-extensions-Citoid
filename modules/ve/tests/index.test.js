@@ -2490,3 +2490,95 @@ QUnit.test( 'Invalid templateData; Object in citation and templateData', ( asser
 	return testMaps( maps, citation, expected, assert );
 
 } );
+
+QUnit.test( 'setUpLookupField', ( assert ) => {
+	const inspector = Object.assign( Object.create( ve.ui.CitoidInspector.prototype ), {
+			$citationUrlField: $( '<div>' ).append( $( '<p>' ).text( 'Old guidance' ) ),
+			$popupOverlay: $( '<div>' ),
+			reasonLinkHandlers: new Map( [ [ 'old', () => {} ] ] ),
+			updateSize: () => {}
+		} ),
+		fields = [],
+		originalTarget = ve.init.target;
+
+	ve.init.target = new OO.EventEmitter();
+	ve.init.target.on( 'citoidLookupFieldSetup', ( field ) => fields.push( field ) );
+	try {
+		inspector.setUpLookupField();
+	} finally {
+		ve.init.target = originalTarget;
+	}
+
+	assert.strictEqual( fields.length, 1, 'the event is emitted on the target' );
+	assert.strictEqual( inspector.$citationUrlField.children().length, 0, 'content from the last time is removed' );
+	assert.strictEqual( inspector.reasonLinkHandlers.size, 0, 'handlers from the last time are removed' );
+
+	const [ field ] = fields;
+	assert.strictEqual( field.$container, inspector.$citationUrlField, 'container under the field' );
+	assert.strictEqual( field.$overlay, inspector.$popupOverlay, 'overlay' );
+	const handler = () => {};
+	field.onReasonLinkClick( 'myextension', handler );
+	assert.strictEqual( inspector.reasonLinkHandlers.get( 'myextension' ), handler,
+		'a handler for the link in the reasons of a verdict handler' );
+} );
+
+QUnit.test( 'makeReason', ( assert ) => {
+	const inspector = Object.create( ve.ui.CitoidInspector.prototype ),
+		clicked = [],
+		reason = {
+			message: 'Not accepted for <b>Musician</b> articles.',
+			handler: 'myextension',
+			link: { label: 'Check <b>accepted</b> sources' }
+		};
+	inspector.reasonLinkHandlers = new Map();
+
+	assert.strictEqual(
+		inspector.makeReason( { message: reason.message, handler: 'myextension' } ).html(),
+		'Not accepted for <b>Musician</b> articles.',
+		'the message is HTML'
+	);
+	assert.strictEqual(
+		inspector.makeReason( reason ).html(),
+		'Not accepted for <b>Musician</b> articles.',
+		'without a handler, the link does not show'
+	);
+
+	inspector.reasonLinkHandlers.set( 'other', () => clicked.push( 'other' ) );
+	assert.strictEqual(
+		inspector.makeReason( reason ).find( 'a' ).length,
+		0,
+		'nor with only the handler of another verdict handler'
+	);
+
+	inspector.reasonLinkHandlers.set( 'myextension', ( $link ) => clicked.push( $link ) );
+	const $reason = inspector.makeReason( reason ),
+		$link = $reason.find( 'a' );
+	assert.strictEqual( $link.attr( 'href' ), '#', 'the keyboard can reach the link' );
+	assert.strictEqual( $link.attr( 'role' ), 'button', 'the link is a button' );
+	assert.strictEqual( $link.text(), 'Check <b>accepted</b> sources', 'the label is plain text' );
+
+	const click = $.Event( 'click' );
+	$link.trigger( click );
+	assert.strictEqual( clicked.length, 1, 'a click calls only the handler of its verdict handler' );
+	assert.strictEqual( clicked[ 0 ][ 0 ], $link[ 0 ], 'with the link' );
+	assert.true( click.isDefaultPrevented(), 'the click does not follow the link' );
+
+	const space = $.Event( 'keydown', { which: OO.ui.Keys.SPACE } );
+	$link.trigger( space );
+	assert.strictEqual( clicked.length, 2, 'the Space key opens it too' );
+	assert.true( space.isDefaultPrevented(), 'the Space key does not scroll the page' );
+
+	$link.trigger( $.Event( 'keydown', { which: OO.ui.Keys.TAB } ) );
+	assert.strictEqual( clicked.length, 2, 'other keys do nothing' );
+
+	const $withPolicy = inspector.makeReason( {
+			message: 'Not accepted. See <a href="/wiki/Policy">the policy</a>.',
+			handler: 'myextension',
+			link: reason.link
+		} ),
+		$policyLink = $withPolicy.find( 'a[href="/wiki/Policy"]' );
+	assert.strictEqual( $policyLink.attr( 'target' ), '_blank', 'a link in the message opens in a new tab' );
+	assert.true( $policyLink.attr( 'rel' ).split( ' ' ).includes( 'noopener' ), 'without access to the editor' );
+	assert.strictEqual( $withPolicy.find( 'a[role="button"]' ).attr( 'target' ), undefined,
+		'the link after the message opens in place' );
+} );
