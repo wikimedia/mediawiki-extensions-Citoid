@@ -42,22 +42,9 @@ class Hooks implements
 	public function onResourceLoaderGetConfigVars( array &$vars, $skin, Config $config ): void {
 		$vars['wgCitoidConfig'] = [
 			'citoidServiceUrl' => $config->get( 'CitoidServiceUrl' ),
-			/** @deprecated since 1.46 */
-			'fullRestbaseUrl' => $config->get( 'CitoidFullRestbaseURL' ),
 			'isbnScannerEnabled' => $config->get( 'CitoidIsbnScannerEnabled' ),
 			'citoidPDFSupport' => (bool)$config->get( 'CitoidPDFSupport' ),
-			/** @deprecated since 1.46 */
-			'wbFullRestbaseUrl' => $config->get( 'WBCitoidFullRestbaseURL' ),
 		];
-
-		// Hard deprecate
-		if ( $vars['wgCitoidConfig']['wbFullRestbaseUrl'] ) {
-			wfDeprecated( '$wgWBCitoidFullRestbaseURL', '1.46' );
-		}
-
-		if ( $vars['wgCitoidConfig']['fullRestbaseUrl'] ) {
-			wfDeprecated( '$wgCitoidFullRestbaseURL', '1.46' );
-		}
 	}
 
 	/**

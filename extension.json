@@ -209,10 +209,6 @@
 			"value": false,
 			"description": "Full or relative url for the citoid api, with no trailing slash, i.e. http://localhost:1970 or /api/rest_v1/data/citation"
 		},
-		"CitoidFullRestbaseURL": {
-			"value": false,
-			"description": "Deprecated since 1.46. Use CitoidServiceUrl instead. Full url to use a citoid service running behind restbase, i.e. https://en.wikipedia.org/api/rest_"
-		},
 		"CitoidIsbnScannerEnabled": {
 			"value": {
 				"mobile": true,
@@ -223,10 +219,6 @@
 		"CitoidPDFSupport": {
 			"value": false,
 			"description": "Temporary feature flag to enable PDF support on the citoid service for testing."
-		},
-		"WBCitoidFullRestbaseURL": {
-			"value": false,
-			"description": "Deprecated since 1.46. Use CitoidServiceUrl instead. Full url to use a citoid service running behind restbase, used by wikibase module/repository, i.e. https://en.wikipedia.org/api/rest_"
 		}
 	},
 	"manifest_version": 2

@@ -16,7 +16,6 @@ ve.ui.CitoidInspector = function VeUiCitoidInspector( config ) {
 	this.results = [];
 	this.templateTypeMap = null;
 	this.lookupPromise = null;
-	this.fullRestbaseUrl = null;
 	this.serviceConfig = null;
 	this.serviceUrl = null;
 	this.inDialog = '';
@@ -124,18 +123,12 @@ ve.ui.CitoidInspector.prototype.initialize = function () {
 
 	this.templateTypeMap = ve.ui.mwCitoidMap;
 
-	// Partial URL to service, kept for backwards compatibility even though Restbase is no longer (phab:T361576)
-	this.fullRestbaseUrl = mw.config.get( 'wgCitoidConfig' ).fullRestbaseUrl;
-
 	// Full url to service
 	this.serviceUrl = mw.config.get( 'wgCitoidConfig' ).citoidServiceUrl;
 
 	this.pdfSupport = mw.config.get( 'wgCitoidConfig' ).citoidPDFSupport;
 
-	// Create full URL for service running behind Api Gateway or Restbase
-	if ( this.fullRestbaseUrl ) {
-		this.serviceUrl = this.fullRestbaseUrl + 'v1/data/citation/' + ve.ui.CitoidInspector.static.citoidFormat;
-	} else if ( this.serviceUrl ) {
+	if ( this.serviceUrl ) {
 		// Url for citoid service; requires citoid service version >= 1.2.0
 		this.serviceUrl =
 			this.serviceUrl.replace( /\/api$/g, '' ) + // Remove trailing /api for older configs
