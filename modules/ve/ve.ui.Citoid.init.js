@@ -127,7 +127,6 @@ ve.ui.mwCitoidMap = map;
 			return;
 		}
 		if ( ve.init.mw.MobileArticleTarget && target instanceof ve.init.mw.MobileArticleTarget ) {
-			// Place at the top of the insert group on mobile
 			const insertGroup = toolbarGroups.find(
 				( toolbarGroup ) => toolbarGroup.name === 'insert' ||
 				// Name used in CX.
@@ -135,16 +134,18 @@ ve.ui.mwCitoidMap = map;
 				toolbarGroup.name === 'extra'
 			);
 			if ( insertGroup ) {
-				insertGroup.forceExpand = [
-					'citoid',
-					...( insertGroup.forceExpand || [] )
-				];
-				insertGroup.promote = [
-					'citoid',
-					...( insertGroup.promote || [] )
-				];
+				const insertCitoidAfterLink = ( toolNames ) => {
+					const newToolNames = toolNames ? toolNames.slice() : [];
+					if ( !newToolNames.includes( 'citoid' ) ) {
+						newToolNames.splice( newToolNames.indexOf( 'link' ) + 1, 0, 'citoid' );
+					}
+					return newToolNames;
+				};
+				insertGroup.forceExpand = insertCitoidAfterLink( insertGroup.forceExpand );
+				insertGroup.promote = insertCitoidAfterLink( insertGroup.promote );
+				// Show in the toolbar, outside the insert group, when there is room
+				insertGroup.promoteToBar = insertCitoidAfterLink( insertGroup.promoteToBar );
 			} else {
-				// TODO: Remove once mobile insert menu is deployed (T382454)
 				const index = toolbarGroups.findIndex( ( toolbarGroup ) => toolbarGroup.name === 'link' );
 				if ( index !== -1 ) {
 					toolbarGroups.splice( index, 0, {
