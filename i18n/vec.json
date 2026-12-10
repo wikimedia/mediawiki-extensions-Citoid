@@ -1,14 +1,39 @@
 {
 	"@metadata": {
 		"authors": [
-			"Candalua"
+			"Candalua",
+			"Vajotwo"
 		]
 	},
+	"citoid-action-replace": "Sostituisi ła sitasion",
 	"citoid-citation-widget-insert-button": "Inserisi",
 	"citoid-citoiddialog-back": "Indrìo",
-	"citoid-citoiddialog-lookup-button": "Xenerale",
+	"citoid-citoiddialog-credit": "Fornìo da $1",
+	"citoid-citoiddialog-lookup-button": "Crea",
+	"citoid-citoiddialog-manual-button": "Xonta manuałmente",
 	"citoid-citoiddialog-mode-auto": "Automàtego",
 	"citoid-citoiddialog-mode-manual": "A man",
 	"citoid-citoiddialog-mode-reuse": "Dòpara da novo",
-	"citoid-citoiddialog-search-label": "URL o DOI"
+	"citoid-citoiddialog-search-label": "Inserisi un łigamento o un còdaze de referensa (ISBN, DOI o altro) par crear na sitasion",
+	"citoid-citoiddialog-search-placeholder": "par exenpio http://www.example.com",
+	"citoid-citoiddialog-title": "Xonta na sitasion",
+	"citoid-citoiddialog-title-replace": "Sostituisi ła sitasion",
+	"citoid-citoiddialog-use-general-error-message-title": "No semo riusìi a crear na sitasion par ti.",
+	"citoid-citoiddialog-use-general-error-message-body": "Prova n'altra fonte o creała manuałmente.",
+	"citoid-citoiddialog-reliability-back": "Prova na nova fonte",
+	"citoid-citoiddialog-reliability-unreliable-description": "Sta fonte ła xe considerada mìa atendìbiłe da ła nostra comunità e par questo no ła xe consentìa. Par piaser sieli n'altra fonte atendìbiłe.",
+	"citoid-citoiddialog-reliability-unreliable-title": "Sto sito el xe blocà",
+	"citoid-citoidtool-title": "Sita",
+	"citoid-citoidtool-title-othergroup": "Sitasion",
+	"citoid-desc": "Fornisi punti de acesso fra el servisio citoid e MediaWiki",
+	"citoid-isbnscannerdialog-title": "Scaneriza el còdaze a bare ISBN",
+	"citoid-referencecontextitem-convert-button": "Converti",
+	"citoid-referencecontextitem-convert-message": "Te pol doparar el boton \"{{int:citoid-referencecontextitem-convert-button}}\" de soto par jenerar na referensa formatada coretamente dal łigamento esterno.",
+	"citoid-unknown-error": "Ghe xe stà un eror mìa conosesto che ne ga inpedìo de crear na sitasion. Par piaser prova de novo pì tardi.",
+	"citoid-wb-referenceview-tabs-automatic": "Automàtega",
+	"citoid-wb-referenceview-tabs-search": "riserca",
+	"citoid-wb-referenceview-tabs-search-label": "URL, DOI, ISBN o QID:",
+	"citoid-wb-pendingdialog-error": "Inposìbiłe jenerar na referensa da sti dati in entrada. Dòpara ła scheda manuałe o prova de novo.",
+	"citoid-wb-pendingdialog-message": "Drio jenerar na referensa par ti... par piaser speta...",
+	"citoid-wb-pendingdialog-title": "Jenerasion de ła sitasion"
 }
