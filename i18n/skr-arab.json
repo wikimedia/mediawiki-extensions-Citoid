@@ -1,7 +1,8 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
 	"citoid-action-replace": "حوالہ قسم وٹاؤ",
@@ -16,10 +17,30 @@
 	"citoid-citoiddialog-search-label": "یو آر ایل، ڈی او آئی، آئی ایس بی این،  پی ایم سی/پی ایم آئی ڈی، کیو آئی ڈی عنوان، یا حوالہ ݙیوݨ",
 	"citoid-citoiddialog-search-placeholder": "مثال دے طور تے http://www.example.com",
 	"citoid-citoiddialog-title": "حوالہ شامل کرو",
+	"citoid-citoiddialog-title-replace": "حوالہ وٹاؤ",
+	"citoid-citoiddialog-use-general-error-message-title": "اساں تہاݙے کیتے حوالہ کائنی بݨا سڳے۔",
+	"citoid-citoiddialog-use-general-error-message-body": "ٻیا ماخذ آزماؤ یا ہک دستی بݨاؤ۔",
+	"citoid-citoiddialog-unsupported-media-type-message": "غیر تعاون یافتہ میڈیا قسماں جیویں عبارت، تصویر تے ویڈیو فائلاں دا حوالہ کائنی ݙتا ون٘ڄ سڳدا۔",
+	"citoid-citoiddialog-unsupported-media-type-pdf": "PDF دا حوالہ کائنی ݙتا ون٘ڄ سڳدا؛ غیر تعاون یافتہ میڈیا قسم",
+	"citoid-citoiddialog-reliability-back": "نواں ماخذ آزماؤ",
+	"citoid-citoiddialog-reliability-unreliable-description": "ایہ ماخذ ساݙی کمیونٹی ولوں ناقابل اعتماد سمجھیا ویندے، تے ایں کیتے منظور کائنی۔ مہربانی کر تے ٻیا قابل اعتماد ماخذ چُݨو۔",
+	"citoid-citoiddialog-reliability-unreliable-title": "ایہ سائٹ بند ہے",
 	"citoid-citoidtool-title": "حوالہ درج کرو",
 	"citoid-citoidtool-title-othergroup": "حوالہ جات",
+	"citoid-desc": "Citoid سروس تے MediaWiki دے درمیان رسائی نقطے ݙیندا ہے",
+	"citoid-isbnscannerdialog-error": "کیمرہ شروع کائنی تھی سڳیا: $1",
+	"citoid-isbnscannerdialog-error-permission": "ISBN بارکوڈ سکین کرݨ کیتے، ایں سائٹ کوں اپݨے کیمرے تائیں رسائی دی اجازت ݙیو، یا تاں جݙاں پچھیا ون٘ڄے یا اپݨے براؤزر ترتیباں وچ۔ جے تساں کیمرے رسائی دی اجازت کائنی ݙیوݨ چاہندے، تاں تساں ISBN خود عبارت ان پٹ وچ لکھ سڳدو۔",
+	"citoid-isbnscannerdialog-error-permission-denied": "ایں سائٹ کیتے کیمرے رسائی منع ہے۔ ISBN بارکوڈ سکین کرݨ کیتے، اینکوں اپݨے براؤزر ترتیباں وچ ول چالو کرو۔ جے تساں کیمرے رسائی دی اجازت کائنی ݙیوݨ چاہندے، تاں تساں ISBN خود عبارت ان پٹ وچ لکھ سڳدو۔",
+	"citoid-isbnscannerdialog-error-permission-granted": "کیمرہ شروع کائنی تھی سڳیا۔ جانچو جو کوئی ٻی ایپ اینکوں کائنی ورتیندی، تے تہاݙے آلے دیاں ترتیباں کیمرے رسائی دی اجازت ݙیندن۔",
+	"citoid-isbnscannerdialog-error-permission-prompt": "ISBN بارکوڈ سکین کرݨ کیتے، جݙاں تہاݙا براؤزر پچھے تاں ایں سائٹ کوں اپݨے کیمرے تائیں رسائی دی اجازت ݙیو۔ جے تساں کیمرے رسائی دی اجازت کائنی ݙیوݨ چاہندے، تاں تساں ISBN خود عبارت ان پٹ وچ لکھ سڳدو۔",
+	"citoid-isbnscannerdialog-title": "ISBN بارکوڈ سکین کرو",
 	"citoid-referencecontextitem-convert-button": "تبدیل کرو",
+	"citoid-referencecontextitem-convert-message": "تساں ہیٹھ \"{{int:citoid-referencecontextitem-convert-button}}\" بٹن ورت تے ٻاہرلے ڳنڈھ توں درست شکل آلا حوالہ بݨا سڳدو۔",
+	"citoid-unknown-error": "ہک اݨ ڄاتل غلطی تھئی ہے جیہڑی ساکوں حوالہ بݨاوݨ توں روک ݙتا۔ مہربانی کر تے بعد وچ ول کوشش کرو۔",
 	"citoid-wb-referenceview-tabs-automatic": "خودکار",
 	"citoid-wb-referenceview-tabs-search": "ڳولو",
-	"citoid-wb-referenceview-tabs-search-label": "یوآرایل، ڈی او آئی، آئی ایس بی این، یا کیو آئی ڈی:"
+	"citoid-wb-referenceview-tabs-search-label": "یوآرایل، ڈی او آئی، آئی ایس بی این، یا کیو آئی ڈی:",
+	"citoid-wb-pendingdialog-error": "ایں ان پٹ توں حوالہ کائنی بݨایا ون٘ڄ سڳدا۔ دستی ٹیب ورتو، یا ول کوشش کرو۔",
+	"citoid-wb-pendingdialog-message": "تہاݙے کیتے حوالہ بݨیندا پئے... مہربانی کر تے انتظار کرو...",
+	"citoid-wb-pendingdialog-title": "حوالہ بݨیندا پئے"
 }
