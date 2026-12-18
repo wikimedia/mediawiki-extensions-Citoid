@@ -20,6 +20,7 @@ ve.ui.CitoidInspector = function VeUiCitoidInspector( config ) {
 	this.serviceUrl = null;
 	this.inDialog = '';
 	this.currentAutoProcessPanel = null;
+	this.userInputTrackingPayload = null;
 
 	// T434945 Track the success of PDF source lookups
 	this.pdfSourceLookup = false;
@@ -101,6 +102,68 @@ ve.ui.CitoidInspector.static.actions = [
 ve.ui.CitoidInspector.prototype.isPdfFileSource = function ( source ) {
 	return Array.isArray( source ) &&
 		source.includes( this.constructor.static.pdfFileSource );
+};
+
+/**
+ * Get the detected types and their values from the Citoid response.
+ *
+ * @param {Object[]} searchResults Citation results
+ * @return {Object} Detected types and their corresponding values
+ */
+ve.ui.CitoidInspector.prototype.getDetectedTypes = function ( searchResults ) {
+	const types = new Set();
+	const values = {};
+
+	searchResults.forEach( ( citation ) => {
+		if ( this.isPdfFileSource( citation.source ) ) {
+			types.add( 'PDF' );
+			values.PDF = citation.url;
+		}
+
+		if ( citation.DOI ) {
+			types.add( 'DOI' );
+			values.DOI = citation.DOI;
+		}
+
+		if ( citation.ISBN && citation.ISBN.length ) {
+			types.add( 'ISBN' );
+			values.ISBN = citation.ISBN;
+		}
+
+		if ( citation.PMID ) {
+			types.add( 'PubMedId' );
+			values.PubMedId = citation.PMID;
+		}
+
+		if ( citation.url ) {
+			types.add( 'URL' );
+			values.URL = citation.url;
+		}
+	} );
+
+	return {
+		detectedTypes: Array.from( types ).join( ',' ),
+		detectedInput: values
+	};
+};
+
+/**
+ * Track Citoid user input with TestKitchen.
+ *
+ * @private
+ * @param {string} action
+ * @param {Object} payload
+ */
+ve.ui.CitoidInspector.prototype.trackUserInput = function ( action, payload ) {
+	const instrument = mw.testKitchen &&
+		mw.testKitchen.getInstrument( 'citoid-user-input-tracking' );
+
+	if ( instrument && instrument.isInSample() ) {
+		instrument.send( action, {
+			// eslint-disable-next-line camelcase
+			action_context: JSON.stringify( payload )
+		} );
+	}
 };
 
 /**
@@ -524,6 +587,10 @@ ve.ui.CitoidInspector.prototype.onPreviewSelectWidgetChoose = function ( item ) 
 		}
 
 		ve.track( 'activity.' + this.constructor.static.name, { action: 'automatic-insert' } );
+		// Phabricator T445301
+		if ( this.userInputTrackingPayload ) {
+			this.trackUserInput( 'automatic-insert', this.userInputTrackingPayload );
+		}
 		if ( this.fromScan ) {
 			ve.track( 'activity.' + ve.ui.ISBNScannerDialog.static.name, { action: 'result-inserted' } );
 		}
@@ -600,6 +667,7 @@ ve.ui.CitoidInspector.prototype.getSetupProcess = function ( data ) {
 			this.staging = 0;
 			this.stagedReference = false;
 			this.results = [];
+			this.userInputTrackingPayload = null;
 			this.lookupButton.setDisabled( true );
 			this.getManager().getSurface().getGlobalOverlay().$element.append( this.$popupOverlay );
 			this.setUpLookupField();
@@ -798,6 +866,7 @@ ve.ui.CitoidInspector.prototype.getTeardownProcess = function ( data ) {
  */
 ve.ui.CitoidInspector.prototype.clearResults = function () {
 	this.results = [];
+	this.userInputTrackingPayload = null;
 	this.previewSelectWidget.clearItems();
 	this.updateSize();
 };
@@ -861,9 +930,14 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 	// Common case: pasting a URI into this field. Citoid expects
 	// minimally encoded input, so do some speculative decoding here to
 	// avoid 404 fetches. T146539
-	const search = ve.safeDecodeURIComponent(
-		this.lookupInput.getValue()
-	);
+	const originalInput = this.lookupInput.getValue();
+	const search = ve.safeDecodeURIComponent( originalInput );
+
+	const trackingPayload = {
+		input: originalInput,
+		detectedTypes: '',
+		detectedInput: {}
+	};
 
 	this.pdfSourceLookup = search.toLowerCase().endsWith( '.pdf' );
 
@@ -881,6 +955,9 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 		.then(
 			// Success
 			( searchResults ) => {
+				const detected = this.getDetectedTypes( searchResults );
+				trackingPayload.detectedTypes = detected.detectedTypes;
+				trackingPayload.detectedInput = detected.detectedInput;
 				const url = OO.getProp( searchResults, 0, 'url' );
 				// TODO: Handle multiple results (not currently returned by our providers)
 				if ( url ) {
@@ -943,10 +1020,13 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 							this.setModePanel( 'auto', 'result', false, { hasError: hasError } );
 
 							ve.track( 'activity.' + this.constructor.static.name, { action: 'automatic-generate-build-success' } );
+							// T445301
+							this.userInputTrackingPayload = trackingPayload;
+							this.trackUserInput( 'automatic-generate-build-success', trackingPayload );
 							if ( this.pdfSourceLookup ) {
 								ve.track( 'activity.' + this.constructor.static.name, { action: 'automatic-generate-pdfsource-build-success' } );
 							}
-							// T442557
+							// Phabricator T442557
 							if ( this.results.some( ( result ) => this.isPdfFileSource( result.source ) ) ) {
 								ve.track( 'activity.' + this.constructor.static.name, { action: 'automatic-generate-pdffile-build-success' } );
 							}
@@ -956,6 +1036,8 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 							ve.track( 'activity.' + this.constructor.static.name, { action: 'automatic-generate-fail-template-build' } );
 
 							this.lookupFailed();
+							// Phabricator T445301
+							this.trackUserInput( 'automatic-generate-fail', trackingPayload );
 							return $.Deferred().resolve();
 						} );
 				} );
@@ -969,6 +1051,8 @@ ve.ui.CitoidInspector.prototype.performLookup = function () {
 				ve.track( 'activity.' + this.constructor.static.name, { action: 'automatic-generate-fail-api' } );
 
 				this.lookupFailed( response.xhr );
+				// Phabricator T445301
+				this.trackUserInput( 'automatic-generate-fail', trackingPayload );
 				// Restore focus to the input field.
 				// Definitely don't do this on success and focusing a hidden input causes jQuery
 				// to prevent it from being focused the next time the inspector is opened (T285626)
