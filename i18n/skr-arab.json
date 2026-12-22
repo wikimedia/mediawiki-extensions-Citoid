@@ -1,25 +1,38 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
-	"citoid-action-replace": "حوالہ قسم وٹاؤ",
+	"citoid-action-replace": "حوالہ وٹاؤ",
 	"citoid-citation-widget-insert-button": "درج کرو",
 	"citoid-citoiddialog-back": "پچھوں",
 	"citoid-citoiddialog-credit": "$1 ولوں تکڑا تھیا",
-	"citoid-citoiddialog-lookup-button": "تولید",
+	"citoid-citoiddialog-lookup-button": "بݨاؤ",
 	"citoid-citoiddialog-manual-button": "دستی شامل کرو",
 	"citoid-citoiddialog-mode-auto": "خودکار",
 	"citoid-citoiddialog-mode-manual": "دستی",
 	"citoid-citoiddialog-mode-reuse": "دوبارہ استعمال",
-	"citoid-citoiddialog-search-label": "یو آر ایل، ڈی او آئی، آئی ایس بی این،  پی ایم سی/پی ایم آئی ڈی، کیو آئی ڈی عنوان، یا حوالہ ݙیوݨ",
+	"citoid-citoiddialog-search-label": "حوالہ بݨاوݨ کیتے لنک یا حوالہ کوڈ (ISBN، DOI یا ٻیا) لکھو",
 	"citoid-citoiddialog-search-placeholder": "مثال دے طور تے http://www.example.com",
 	"citoid-citoiddialog-title": "حوالہ شامل کرو",
+	"citoid-citoiddialog-title-replace": "حوالہ وٹاؤ",
+	"citoid-citoiddialog-use-general-error-message-title": "اساں تہاݙے کیتے حوالہ کائنی بݨا سڳے۔",
+	"citoid-citoiddialog-reliability-back": "نواں ماخذ آزماؤ",
+	"citoid-citoiddialog-reliability-unreliable-description": "ایہ ماخذ ساݙی کمیونٹی ولوں ناقابل اعتماد سمجھیا ویندے، تے ایں کیتے منظور کائنی۔ مہربانی کر تے ٻیا قابل اعتماد ماخذ چُݨو۔",
+	"citoid-citoiddialog-reliability-unreliable-title": "ایہ سائٹ بند ہے",
 	"citoid-citoidtool-title": "حوالہ درج کرو",
 	"citoid-citoidtool-title-othergroup": "حوالہ جات",
+	"citoid-desc": "Citoid سروس تے MediaWiki دے درمیان رسائی نقطے ݙیندا ہے",
+	"citoid-isbnscannerdialog-title": "ISBN بارکوڈ سکین کرو",
 	"citoid-referencecontextitem-convert-button": "تبدیل کرو",
+	"citoid-referencecontextitem-convert-message": "تساں ہیٹھ \"{{int:citoid-referencecontextitem-convert-button}}\" بٹن ورت تے ٻاہرلے ڳنڈھ توں درست شکل آلا حوالہ بݨا سڳدو۔",
+	"citoid-unknown-error": "ہک اݨ ڄاتل غلطی تھئی ہے جیہڑی ساکوں حوالہ بݨاوݨ توں روک ݙتا۔ مہربانی کر تے بعد وچ ول کوشش کرو۔",
 	"citoid-wb-referenceview-tabs-automatic": "خودکار",
 	"citoid-wb-referenceview-tabs-search": "ڳولو",
-	"citoid-wb-referenceview-tabs-search-label": "یوآرایل، ڈی او آئی، آئی ایس بی این، یا کیو آئی ڈی:"
+	"citoid-wb-referenceview-tabs-search-label": "یوآرایل، ڈی او آئی، آئی ایس بی این، یا کیو آئی ڈی:",
+	"citoid-wb-pendingdialog-error": "ایں ان پٹ توں حوالہ کائنی بݨایا ون٘ڄ سڳدا۔ دستی ٹیب ورتو، یا ول کوشش کرو۔",
+	"citoid-wb-pendingdialog-message": "تہاݙے کیتے حوالہ بݨیندا پئے... مہربانی کر تے انتظار کرو...",
+	"citoid-wb-pendingdialog-title": "حوالہ بݨیندا پئے"
 }
